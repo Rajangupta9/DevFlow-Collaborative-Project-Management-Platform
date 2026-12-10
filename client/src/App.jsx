@@ -9,7 +9,8 @@ import ProjectBoardPage from './pages/ProjectBoardPage.jsx';
 import ProjectOverviewPage from './pages/ProjectOverviewPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import OnboardingPage from './features/onboarding/OnboardingPage.jsx';
-import AuthPage from './features/onboarding/AuthPage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import RegisterPage from './pages/RegisterPage.jsx';
 import { OrganizationPage, ProjectPage, InvitePage, InvitationAcceptPage } from './features/onboarding/WorkspacePages.jsx';
 import { clearAccessToken, getStoredToken } from './lib/api.js';
 
@@ -176,8 +177,8 @@ export default function App() {
       <div className="global-theme-control"><ThemeToggle /></div>
       <Routes>
       <Route path="/" element={<ErrorBoundary><Home /></ErrorBoundary>} />
-      <Route path="/register" element={<ErrorBoundary><AuthPage mode="register" /></ErrorBoundary>} />
-      <Route path="/login" element={<ErrorBoundary><AuthPage mode="login" /></ErrorBoundary>} />
+      <Route path="/register" element={<ErrorBoundary><RegisterPage /></ErrorBoundary>} />
+      <Route path="/login" element={<ErrorBoundary><LoginPage /></ErrorBoundary>} />
       <Route path="/dashboard" element={<ErrorBoundary><DashboardPage /></ErrorBoundary>} />
       <Route path="/onboarding" element={<ErrorBoundary><OnboardingPage /></ErrorBoundary>} />
       <Route path="/organizations/new" element={<ErrorBoundary><OrganizationPage /></ErrorBoundary>} />

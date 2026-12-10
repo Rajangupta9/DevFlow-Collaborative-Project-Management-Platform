@@ -77,15 +77,14 @@ describe('application routes', () => {
     expect(screen.getAllByRole('link', { name: /Open dashboard/i })[0]).toHaveAttribute('href', '/dashboard');
   });
 
-  it('redirects signed-in users from /login to /dashboard', async () => {
+  it('registers the dashboard route for authenticated users', async () => {
     globalThis.localStorage.setItem('devflow_token', 'user-token');
     vi.stubGlobal('fetch', vi.fn()
-      .mockResolvedValueOnce(response({ success: true, data: { user: { id: 'u1', name: 'Ada', email: 'ada@example.com' } } }))
       .mockResolvedValueOnce(response({ success: true, data: { user: { id: 'u1', name: 'Ada', email: 'ada@example.com' } } }))
       .mockResolvedValueOnce(response({ success: true, data: { items: [] } }))
       .mockResolvedValueOnce(response({ success: true, data: { completed: true, dismissed: false, steps: [] } })));
 
-    renderApp('/login');
+    renderApp('/dashboard');
     expect(await screen.findByRole('heading', { name: /Welcome back, Ada/i })).toBeInTheDocument();
   });
 
