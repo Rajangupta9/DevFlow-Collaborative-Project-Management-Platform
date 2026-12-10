@@ -13,6 +13,7 @@ import organizationRoutes from './routes/organization.routes.js';
 import projectRoutes from './routes/project.routes.js';
 import projectReadRoutes from './routes/project-read.routes.js';
 import taskRoutes from './routes/task.routes.js';
+import userRoutes from './routes/users.routes.js';
 import commentRoutes from './routes/comment.routes.js';
 import taskImportRoutes from './routes/task-import.routes.js';
 import attachmentRoutes from './routes/attachment.routes.js';
@@ -29,14 +30,13 @@ import { prisma } from './config/database.js';
 import { notFound } from './middleware/not-found.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { sendSuccess } from './utils/api-response.js';
+import { apiDocumentation } from './config/api-docs.js';
+import { parseClientOrigins } from './config/env.schema.js';
 
 const app = express();
 app.use(requestIdMiddleware);
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const allowedOrigins = parseClientOrigins(process.env.CLIENT_URL || 'http://localhost:5173');
 
 const apiLimiter = rateLimit({
   windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
@@ -67,6 +67,10 @@ app.get('/', (_req, res) => sendSuccess(res, {
   message: 'Welcome to DevFlow API',
   data: { service: 'DevFlow API' },
 }));
+app.get('/api/docs', (_req, res) => sendSuccess(res, {
+  message: 'API documentation loaded',
+  data: apiDocumentation,
+}));
 // Version new API routes under /api/v1 while preserving the legacy health URL.
 app.use('/api/v1/health', healthRoutes);
 app.use('/api/v1/calendar', calendarRoutes);
@@ -85,6 +89,7 @@ app.use('/api/v1/projects', projectCreateRoutes);
 app.use('/api/v1/projects', projectReadRoutes);
 app.use('/api/v1/tasks', taskRoutes);
 app.use('/api/v1/projects/:projectId/tasks', taskRoutes);
+app.use('/api/v1/users', userRoutes);
 app.use('/api/v1', commentRoutes);
 app.use('/api/v1', taskImportRoutes);
 app.use('/api/v1', attachmentRoutes);
@@ -92,11 +97,13 @@ app.use('/api/v1/notifications', createNotificationsRouter(prisma));
 app.use('/api/auth', passwordResetRoutes);
 app.use('/api/auth', registrationRoutes);
 app.use('/api/organizations', organizationSettingsRoutes);
+app.use('/api/organizations', organizationRoutes);
 app.use('/api/organizations', mentionRoutes);
 app.use('/api/projects', projectReadRoutes);
 // Legacy aliases remain available while clients migrate to /api/v1.
 app.use('/api/tasks', taskRoutes);
 app.use('/api/projects/:projectId/tasks', taskRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api', commentRoutes);
 app.use('/api', taskImportRoutes);
 app.use('/api', attachmentRoutes);
