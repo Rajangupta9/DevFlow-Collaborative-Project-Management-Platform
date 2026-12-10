@@ -6,6 +6,7 @@ import ErrorBoundary from './components/ErrorBoundary.jsx';
 import ThemeToggle from './components/ThemeToggle.jsx';
 import ProjectBoardPage from './pages/ProjectBoardPage.jsx';
 import ProjectOverviewPage from './pages/ProjectOverviewPage.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
 import OnboardingPage from './features/onboarding/OnboardingPage.jsx';
 import AuthPage from './features/onboarding/AuthPage.jsx';
 import { OrganizationPage, ProjectPage, InvitePage, InvitationAcceptPage } from './features/onboarding/WorkspacePages.jsx';
@@ -98,21 +99,26 @@ function Home() {
             <a href="#features">Features</a>
             <a href="#workflow">How it works</a>
             <Link to="/import">Import tasks</Link>
-            <Link to="/onboarding">Get started</Link>
             {signedIn ? (
               <>
+                <Link to="/dashboard">Dashboard</Link>
                 <Link to="/organizations/new">Workspaces</Link>
                 <button type="button" className="nav-signout" onClick={handleSignOut}>Sign out</button>
               </>
             ) : (
               <>
+                <Link to="/onboarding">Get started</Link>
                 <Link to="/register">Create account</Link>
                 <Link to="/login">Sign in</Link>
               </>
             )}
             <a href="https://github.com/rajan9test/DevFlow-Collaborative-Project-Management-Platform">GitHub</a>
           </nav>
-          <a className="header-cta" href="https://github.com/rajan9test/DevFlow-Collaborative-Project-Management-Platform/issues">Explore the project <span aria-hidden="true">↗</span></a>
+          {signedIn ? (
+            <Link className="header-cta" to="/dashboard">Open dashboard <span aria-hidden="true">→</span></Link>
+          ) : (
+            <a className="header-cta" href="https://github.com/rajan9test/DevFlow-Collaborative-Project-Management-Platform/issues">Explore the project <span aria-hidden="true">↗</span></a>
+          )}
         </div>
       </header>
 
@@ -123,8 +129,17 @@ function Home() {
           <h1>Good work happens<br />when teams <span>flow.</span></h1>
           <p className="hero-description">One calm, connected space to plan projects, move tasks forward, and do your best work together.</p>
           <div className="hero-actions">
-            <a className="button button-primary" href="https://github.com/rajan9test/DevFlow-Collaborative-Project-Management-Platform/issues">Explore the project <span>↗</span></a>
-            <a className="button button-quiet" href="#features"><span className="play-icon">↓</span> See what you can do</a>
+            {signedIn ? (
+              <>
+                <Link className="button button-primary" to="/dashboard">Open dashboard <span>→</span></Link>
+                <Link className="button button-quiet" to="/organizations/new">Workspaces &amp; projects</Link>
+              </>
+            ) : (
+              <>
+                <a className="button button-primary" href="https://github.com/rajan9test/DevFlow-Collaborative-Project-Management-Platform/issues">Explore the project <span>↗</span></a>
+                <a className="button button-quiet" href="#features"><span className="play-icon">↓</span> See what you can do</a>
+              </>
+            )}
           </div>
           <div className="hero-proof"><span className="proof-mark" aria-hidden="true">✓</span><p><b>Built collaboratively.</b><br />Designed for teams that learn by shipping.</p></div>
         </div>
@@ -161,6 +176,7 @@ export default function App() {
       <Route path="/" element={<ErrorBoundary><Home /></ErrorBoundary>} />
       <Route path="/register" element={<ErrorBoundary><AuthPage mode="register" /></ErrorBoundary>} />
       <Route path="/login" element={<ErrorBoundary><AuthPage mode="login" /></ErrorBoundary>} />
+      <Route path="/dashboard" element={<ErrorBoundary><DashboardPage /></ErrorBoundary>} />
       <Route path="/onboarding" element={<ErrorBoundary><OnboardingPage /></ErrorBoundary>} />
       <Route path="/organizations/new" element={<ErrorBoundary><OrganizationPage /></ErrorBoundary>} />
       <Route path="/projects/new" element={<ErrorBoundary><ProjectPage /></ErrorBoundary>} />

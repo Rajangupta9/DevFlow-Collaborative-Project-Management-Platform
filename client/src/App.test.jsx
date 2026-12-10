@@ -71,6 +71,24 @@ describe('application routes', () => {
     expect(await screen.findByRole('heading', { name: 'Task Activity' })).toBeInTheDocument();
   });
 
+  it('shows dashboard navigation on home when signed in', () => {
+    globalThis.localStorage.setItem('devflow_token', 'user-token');
+    renderApp('/');
+    expect(screen.getAllByRole('link', { name: /Open dashboard/i })[0]).toHaveAttribute('href', '/dashboard');
+  });
+
+  it('redirects signed-in users from /login to /dashboard', async () => {
+    globalThis.localStorage.setItem('devflow_token', 'user-token');
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(response({ success: true, data: { user: { id: 'u1', name: 'Ada', email: 'ada@example.com' } } }))
+      .mockResolvedValueOnce(response({ success: true, data: { user: { id: 'u1', name: 'Ada', email: 'ada@example.com' } } }))
+      .mockResolvedValueOnce(response({ success: true, data: { items: [] } }))
+      .mockResolvedValueOnce(response({ success: true, data: { completed: true, dismissed: false, steps: [] } })));
+
+    renderApp('/login');
+    expect(await screen.findByRole('heading', { name: /Welcome back, Ada/i })).toBeInTheDocument();
+  });
+
   it('keeps the existing homepage fallback for unknown routes', () => {
     renderApp('/unmatched-route');
     expect(screen.getByRole('heading', { name: /Good work happens/i })).toBeInTheDocument();

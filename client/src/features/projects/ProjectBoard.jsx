@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getStoredToken } from '../../lib/api.js';
 import TaskDetailDrawer from '../tasks/TaskDetailDrawer.jsx';
 import {
   createProjectTask,
@@ -46,10 +47,12 @@ export default function ProjectBoard({ project, onRefresh }) {
     }
   }
 
+  const workspaceHref = getStoredToken() ? '/dashboard' : '/';
+
   return (
     <div className="project-page board-page">
       <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link to="/">Workspace</Link><span aria-hidden="true">/</span>
+        <Link to={workspaceHref}>Workspace</Link><span aria-hidden="true">/</span>
         <Link to={`/projects/${project.id}`}>{project.name}</Link><span aria-hidden="true">/</span>
         <span aria-current="page">Board</span>
       </nav>
